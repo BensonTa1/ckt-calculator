@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FSPL Calculator - Free Space Path Loss</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8360899215115818"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="stylesheet" href="style_plot.css">
+    <link rel="icon" href="../favicon.ico">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-button">← Back to Home</a>
+            <h1>📡 RF Free Space Path Loss Calculator</h1>
+            <p class="subtitle">Professional Tool for Wireless Communication Link Budget Analysis</p>
+        </header>
+
+        <div class="content">
+            <!-- Calculator Section -->
+            <div class="calculator-section">
+                <h2>Calculator</h2>
+
+                <div class="input-group">
+                    <label for="frequency">Frequency</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="frequency" step="0.001" placeholder="Enter frequency" value="2400">
+                        <select id="freqUnit">
+                            <option value="Hz">Hz</option>
+                            <option value="kHz">kHz</option>
+                            <option value="MHz" selected>MHz</option>
+                            <option value="GHz">GHz</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="distance">Distance (for calculation)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="distance" step="0.001" placeholder="Enter distance" value="100">
+                        <select id="distUnit">
+                            <option value="m" selected>meters (m)</option>
+                            <option value="km">kilometers (km)</option>
+                            <option value="ft">feet (ft)</option>
+                            <option value="mi">miles (mi)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="txGain">TX Antenna Gain</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="txGain" step="0.1" placeholder="Transmitter gain" value="0">
+                        <span class="unit-label">dBi</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="rxGain">RX Antenna Gain</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="rxGain" step="0.1" placeholder="Receiver gain" value="0">
+                        <span class="unit-label">dBi</span>
+                    </div>
+                </div>
+
+                <button onclick="calculate()">Calculate & Plot</button>
+
+                <div class="results" id="results" style="display: none;">
+                    <h3 style="margin-bottom: 15px; color: #667eea;">Results</h3>
+                    <div class="result-item">
+                        <span class="result-label">Wavelength (λ):</span>
+                        <span class="result-value" id="wavelength">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Free Space Path Loss (FSPL):</span>
+                        <span class="result-value" id="fspl">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Total Path Loss:</span>
+                        <span class="result-value" id="totalLoss">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Received Signal Strength:</span>
+                        <span class="result-value" id="rss">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <!-- FSPL Plot -->
+                <div class="plot-container">
+                    <h2>FSPL vs Distance</h2>
+
+                    <!-- Distance Range Controls -->
+                    <div class="range-group" style="margin-bottom: 20px;">
+                        <h4>📊 Distance Range for Plot</h4>
+                        <div class="range-inputs">
+                            <div class="range-input-group">
+                                <label for="minDistancePlot">Min Distance</label>
+                                <input type="number" id="minDistancePlot" step="0.1" placeholder="Min" value="1">
+                            </div>
+                            <div class="range-input-group">
+                                <label for="maxDistancePlot">Max Distance</label>
+                                <input type="number" id="maxDistancePlot" step="0.1" placeholder="Max" value="1000">
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <label style="font-size: 0.85em; margin-bottom: 5px;">Distance Unit</label>
+                                <select id="plotDistUnit" style="width: 100%;">
+                                    <option value="m" selected>meters (m)</option>
+                                    <option value="km">kilometers (km)</option>
+                                    <option value="ft">feet (ft)</option>
+                                    <option value="mi">miles (mi)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size: 0.85em; margin-bottom: 5px;">Scale Type</label>
+                                <select id="scaleType" style="width: 100%;">
+                                    <option value="log" selected>Logarithmic</option>
+                                    <option value="linear">Linear</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="calculate()" style="margin-top: 15px; padding: 10px; font-size: 0.95em;">Update
+                            Plot</button>
+                    </div>
+
+                    <div id="fspl-plot"></div>
+                </div>
+
+                <!-- Theory Section -->
+                <div class="theory-section">
+                    <h2>Theory & Principles</h2>
+
+                    <div class="explanation">
+                        <strong class="highlight">Free Space Path Loss (FSPL)</strong> represents the attenuation of
+                        radio energy between the transmitter and receiver antennas in a perfect vacuum or air, without
+                        any obstacles, reflections, or atmospheric effects.
+                    </div>
+
+                    <h3>FSPL Formula</h3>
+                    <div class="formula">
+                        FSPL (dB) = 20·log₁₀(d) + 20·log₁₀(f) + 20·log₁₀(4π/c)
+                        <br><br>
+                        Or simplified:
+                        <br><br>
+                        FSPL (dB) = 20·log₁₀(d) + 20·log₁₀(f) - 147.55
+                    </div>
+
+                    <div class="variable-list">
+                        <div class="variable-item">
+                            <span class="variable-name">d</span> = Distance between antennas (meters)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">f</span> = Frequency (Hz)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">c</span> = Speed of light (3×10⁸ m/s)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">λ</span> = Wavelength (meters) = c/f
+                        </div>
+                    </div>
+
+                    <h3>Alternative Formula (MHz & km)</h3>
+                    <div class="formula">
+                        FSPL (dB) = 32.45 + 20·log₁₀(f_MHz) + 20·log₁₀(d_km)
+                    </div>
+
+                    <h3>Total Link Budget</h3>
+                    <div class="formula">
+                        P_RX = P_TX + G_TX + G_RX - FSPL
+                    </div>
+
+                    <div class="variable-list">
+                        <div class="variable-item">
+                            <span class="variable-name">P_RX</span> = Received power (dBm)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">P_TX</span> = Transmitted power (dBm)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">G_TX</span> = TX antenna gain (dBi)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">G_RX</span> = RX antenna gain (dBi)
+                        </div>
+                    </div>
+
+                    <div class="note">
+                        <strong>⚠️ Important Notes:</strong>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>FSPL assumes line-of-sight propagation in free space</li>
+                            <li>Real-world conditions include additional losses (atmospheric, multipath, obstacles)</li>
+                            <li>Higher frequencies result in greater path loss</li>
+                            <li>Path loss increases by 6 dB when distance doubles</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ad Section -->
+            <div class="ad-section">
+                <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8360899215115818"
+                    data-ad-slot="6282591171" data-ad-format="auto" data-full-width-responsive="true"></ins>
+                <script>
+                    (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 原有函數保持不變，只修改 plotFSPL 中的 layout 部分為暗色主題
+
+        function calculate() {
+            let frequency = parseFloat(document.getElementById('frequency').value);
+            let distance = parseFloat(document.getElementById('distance').value);
+            let txGain = parseFloat(document.getElementById('txGain').value) || 0;
+            let rxGain = parseFloat(document.getElementById('rxGain').value) || 0;
+            let freqUnit = document.getElementById('freqUnit').value;
+            let distUnit = document.getElementById('distUnit').value;
+            let minDistance = parseFloat(document.getElementById('minDistancePlot').value);
+            let maxDistance = parseFloat(document.getElementById('maxDistancePlot').value);
+            let plotDistUnit = document.getElementById('plotDistUnit').value;
+            let scaleType = document.getElementById('scaleType').value;
+
+            if (isNaN(frequency) || frequency <= 0) {
+                alert('Please enter a valid frequency (greater than 0)');
+                return;
+            }
+            if (isNaN(distance) || distance <= 0) {
+                alert('Please enter a valid distance (greater than 0)');
+                return;
+            }
+            if (isNaN(minDistance) || minDistance <= 0) {
+                alert('Please enter a valid minimum distance (greater than 0)');
+                return;
+            }
+            if (isNaN(maxDistance) || maxDistance <= minDistance) {
+                alert('Maximum distance must be greater than minimum distance');
+                return;
+            }
+
+            // Convert frequency to Hz
+            let freqHz = frequency;
+            switch (freqUnit) {
+                case 'kHz': freqHz *= 1e3; break;
+                case 'MHz': freqHz *= 1e6; break;
+                case 'GHz': freqHz *= 1e9; break;
+            }
+
+            // Convert distance to meters
+            let distMeters = distance;
+            switch (distUnit) {
+                case 'km': distMeters *= 1000; break;
+                case 'ft': distMeters *= 0.3048; break;
+                case 'mi': distMeters *= 1609.34; break;
+            }
+
+            const c = 299792458;
+            let wavelength = c / freqHz;
+            let fspl = 20 * Math.log10(distMeters) + 20 * Math.log10(freqHz) + 20 * Math.log10(4 * Math.PI / c);
+            let totalPathLoss = fspl - txGain - rxGain;
+            let txPower = 0; // dBm
+            let receivedSignal = txPower + txGain + rxGain - fspl;
+
+            // Display results
+            document.getElementById('wavelength').textContent = formatWavelength(wavelength);
+            document.getElementById('fspl').textContent = fspl.toFixed(2) + ' dB';
+            document.getElementById('totalLoss').textContent = totalPathLoss.toFixed(2) + ' dB';
+            document.getElementById('rss').textContent = receivedSignal.toFixed(2) + ' dBm (assuming P_TX = 0 dBm)';
+            document.getElementById('results').style.display = 'block';
+
+            // Plot
+            plotFSPL(freqHz, minDistance, maxDistance, plotDistUnit, scaleType, txGain, rxGain, distMeters, distUnit);
+        }
+
+        function plotFSPL(freqHz, minDist, maxDist, distUnit, scaleType, txGain, rxGain, currentDist, currentDistUnit) {
+            const c = 299792458;
+            const numPoints = 500;
+
+            const distances = [];
+            if (scaleType === 'log') {
+                const logStart = Math.log10(minDist);
+                const logEnd = Math.log10(maxDist);
+                const step = (logEnd - logStart) / (numPoints - 1);
+                for (let i = 0; i < numPoints; i++) {
+                    distances.push(Math.pow(10, logStart + i * step));
+                }
+            } else {
+                const step = (maxDist - minDist) / (numPoints - 1);
+                for (let i = 0; i < numPoints; i++) {
+                    distances.push(minDist + i * step);
+                }
+            }
+
+            const distMultiplier = getDistanceMultiplier(distUnit);
+
+            const fsplValues = [];
+            const totalLossValues = [];
+            distances.forEach(d => {
+                const dMeters = d * distMultiplier;
+                const fspl = 20 * Math.log10(dMeters) + 20 * Math.log10(freqHz) + 20 * Math.log10(4 * Math.PI / c);
+                const totalLoss = fspl - txGain - rxGain;
+                fsplValues.push(fspl);
+                totalLossValues.push(totalLoss);
+            });
+
+            const currentDistMeters = currentDist * getDistanceMultiplier(currentDistUnit);
+            const currentDistPlotUnits = currentDistMeters / distMultiplier;
+            const currentFSPL = 20 * Math.log10(currentDistMeters) + 20 * Math.log10(freqHz) + 20 * Math.log10(4 * Math.PI / c);
+            const currentTotalLoss = currentFSPL - txGain - rxGain;
+
+            // ── Traces ───────────────────────────────────────────────
+            const fsplTrace = {
+                x: distances,
+                y: fsplValues,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'FSPL',
+                line: { color: '#a78bfa', width: 3 },           // 較亮的紫色
+                hovertemplate: 'Distance: %{x:.2f} ' + getDistanceUnitLabel(distUnit) + '<br>FSPL: %{y:.2f} dB<extra></extra>'
+            };
+
+            const totalLossTrace = {
+                x: distances,
+                y: totalLossValues,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Total Path Loss (with gain)',
+                line: { color: '#f472b6', width: 3, dash: 'dot' },   // 粉紫色虛線
+                hovertemplate: 'Distance: %{x:.2f} ' + getDistanceUnitLabel(distUnit) + '<br>Total Loss: %{y:.2f} dB<extra></extra>'
+            };
+
+            const currentMarker = {
+                x: [currentDistPlotUnits],
+                y: [currentFSPL],
+                type: 'scatter',
+                mode: 'markers',
+                name: 'Current Distance',
+                marker: {
+                    color: '#f87171',
+                    size: 12,
+                    symbol: 'diamond',
+                    line: { color: '#ef4444', width: 2 }
+                },
+                hovertemplate: 'Current: %{x:.2f} ' + getDistanceUnitLabel(distUnit) + '<br>FSPL: %{y:.2f} dB<extra></extra>'
+            };
+
+            // ── Dark theme layout ─────────────────────────────────────
+            const layout = {
+                title: {
+                    text: `Free Space Path Loss vs Distance (f = ${formatFrequencyShort(freqHz)})`,
+                    font: { size: 20, color: '#c4b5fd' }
+                },
+                xaxis: {
+                    title: 'Distance (' + getDistanceUnitLabel(distUnit) + ')',
+                    type: scaleType === 'log' ? 'log' : 'linear',
+                    gridcolor: '#4b5563',
+                    showline: true,
+                    linewidth: 2,
+                    linecolor: '#6b7280',
+                    tickfont: { color: '#d1d5db' },
+                    titlefont: { color: '#d1d5db' }
+                },
+                yaxis: {
+                    title: 'Path Loss (dB)',
+                    gridcolor: '#4b5563',
+                    showline: true,
+                    linewidth: 2,
+                    linecolor: '#6b7280',
+                    tickfont: { color: '#d1d5db' },
+                    titlefont: { color: '#d1d5db' }
+                },
+                hovermode: 'closest',
+                showlegend: true,
+                legend: {
+                    x: 0.02,
+                    y: 0.98,
+                    bgcolor: 'rgba(31, 41, 55, 0.8)',
+                    bordercolor: '#4b5563',
+                    borderwidth: 1,
+                    font: { color: '#e5e7eb' }
+                },
+                margin: { l: 80, r: 50, t: 80, b: 80 },
+                plot_bgcolor: '#1f2937',
+                paper_bgcolor: '#111827'
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false,
+                modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+            };
+
+            Plotly.newPlot('fspl-plot', [fsplTrace, totalLossTrace, currentMarker], layout, config);
+        }
+
+        // 以下為你原有的輔助函數（保持不變）
+        function getDistanceMultiplier(unit) {
+            switch (unit) {
+                case 'm': return 1;
+                case 'km': return 1000;
+                case 'ft': return 0.3048;
+                case 'mi': return 1609.34;
+                default: return 1;
+            }
+        }
+
+        function getDistanceUnitLabel(unit) {
+            switch (unit) {
+                case 'm': return 'm';
+                case 'km': return 'km';
+                case 'ft': return 'ft';
+                case 'mi': return 'mi';
+                default: return 'm';
+            }
+        }
+
+        function formatFrequencyShort(freqHz) {
+            if (freqHz >= 1e9) return (freqHz / 1e9).toFixed(2) + ' GHz';
+            if (freqHz >= 1e6) return (freqHz / 1e6).toFixed(2) + ' MHz';
+            if (freqHz >= 1e3) return (freqHz / 1e3).toFixed(2) + ' kHz';
+            return freqHz.toFixed(2) + ' Hz';
+        }
+
+        function formatWavelength(wavelength) {
+            if (wavelength >= 1) return wavelength.toFixed(4) + ' m';
+            else if (wavelength >= 0.01) return (wavelength * 100).toFixed(4) + ' cm';
+            else if (wavelength >= 0.00001) return (wavelength * 1000).toFixed(4) + ' mm';
+            else return (wavelength * 1e6).toFixed(4) + ' μm';
+        }
+
+        document.addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') calculate();
+        });
+
+        window.addEventListener('load', function () {
+            calculate();
+        });
+    </script>
+</body>
+
+</html>

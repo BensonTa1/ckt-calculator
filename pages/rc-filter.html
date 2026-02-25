@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RC Filter Calculator with Bode Plot</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8360899215115818"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="icon" href="../favicon.ico">
+    <link rel="stylesheet" href="style_plot.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-button">← Back to Home</a>
+            <h1>🔊 RC Filter Calculator</h1>
+            <p class="subtitle">Design and Analyze RC Low Pass and High Pass Filters with Bode Plot</p>
+        </header>
+
+        <div class="content">
+            <!-- Calculator Section -->
+            <div class="calculator-section">
+                <h2>Calculator</h2>
+
+                <div class="filter-type-selector">
+                    <label for="filterType">Filter Type</label>
+                    <select id="filterType" onchange="updateFilterType()">
+                        <option value="lowpass">Low Pass Filter</option>
+                        <option value="highpass">High Pass Filter</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="resistance">Resistance (R)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="resistance" step="0.001" placeholder="Enter resistance" value="1000">
+                        <select id="resistanceUnit">
+                            <option value="1">Ω</option>
+                            <option value="1000" selected>kΩ</option>
+                            <option value="1000000">MΩ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="capacitance">Capacitance (C)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="capacitance" step="0.001" placeholder="Enter capacitance" value="0.1">
+                        <select id="capacitanceUnit">
+                            <option value="1">F</option>
+                            <option value="0.001">mF</option>
+                            <option value="0.000001" selected>μF</option>
+                            <option value="0.000000001">nF</option>
+                            <option value="0.000000000001">pF</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="calculate()">Calculate & Plot</button>
+
+                <div class="results" id="results" style="display: none;">
+                    <h3 style="margin-bottom: 15px; color: #ffffff;">Results</h3>
+                    <div id="resultsContent"></div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <!-- Bode Plot -->
+                <div class="plot-container">
+                    <h2>Bode Plot</h2>
+                    <div id="bode-plot"></div>
+                </div>
+
+                <!-- Theory Section -->
+                <div class="theory-section">
+                    <h2>Theory & Principles</h2>
+
+                    <div class="explanation">
+                        <strong class="highlight" id="filterDescription">RC Low Pass Filter</strong> is a passive
+                        electronic circuit that allows low-frequency signals to pass while attenuating high-frequency
+                        signals.
+                    </div>
+
+                    <div class="circuit-diagram" id="circuitDiagram">
+                        <h3>Low Pass Filter Circuit</h3>
+                        <div class="circuit-diagram">
+                            <img src="image/RC_LP.png" alt="circuit diagram" style="max-width: 400px; width: 100%;">
+                        </div>
+                    </div>
+
+                    <h3>Transfer Function</h3>
+                    <div class="formula" id="transferFunction">
+                        Low Pass: H(s) = 1 / ( sRC + 1 )
+                    </div>
+
+                    <h3>Cutoff Frequency Formula</h3>
+                    <div class="formula">
+                        f_c = 1 / (2πRC)
+                    </div>
+
+                    <div class="explanation">
+                        Where:
+                        <ul style="margin-left: 25px; margin-top: 10px; line-height: 1.8;">
+                            <li><strong>f_c</strong> = Cutoff frequency (Hz)</li>
+                            <li><strong>R</strong> = Resistance (Ω)</li>
+                            <li><strong>C</strong> = Capacitance (F)</li>
+                            <li><strong>π</strong> = Pi (≈ 3.14159)</li>
+                        </ul>
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <!-- Ad Section -->
+            <div class="ad-section">
+                <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8360899215115818"
+                    data-ad-slot="6282591171" data-ad-format="auto" data-full-width-responsive="true"></ins>
+                <script>
+                    (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateFilterType() {
+            const filterType = document.getElementById('filterType').value;
+
+            if (filterType === 'lowpass') {
+                document.getElementById('filterDescription').textContent = 'RC Low Pass Filter';
+                document.getElementById('circuitDiagram').innerHTML = `
+                    <h3>Low Pass Filter Circuit</h3>
+                    <div class="circuit-diagram">
+                            <img src="image/RC_LP.png" alt="circuit diagram" style="max-width: 400px; width: 100%;">
+                    </div>
+                `;
+                document.getElementById('transferFunction').innerHTML = `
+                    Low Pass: H(s) = 1 / ( sRC + 1 )
+                `;
+                document.getElementById('keyCharacteristics').innerHTML = `
+                    <li>At f_c: Gain = -3 dB (70.7% of input)</li>
+                    <li>At f_c: Phase shift = -45°</li>
+                    <li>Roll-off rate: -20 dB/decade above f_c</li>
+                    <li>DC gain (f=0): 0 dB (100% pass)</li>
+                    <li>Time constant: τ = RC</li>
+                `;
+            } else {
+                document.getElementById('filterDescription').textContent = 'RC High Pass Filter';
+                document.getElementById('circuitDiagram').innerHTML = `
+                    <h3>High Pass Filter Circuit</h3>
+                    <div class="circuit-diagram">
+                            <img src="image/RC_HP.png" alt="circuit diagram" style="max-width: 400px; width: 100%;">
+                        </div>
+                `;
+                document.getElementById('transferFunction').innerHTML = `
+                    High Pass: H(s) = sRC / (sRC + 1 )
+                `;
+                document.getElementById('keyCharacteristics').innerHTML = `
+                    <li>At f_c: Gain = -3 dB (70.7% of input)</li>
+                    <li>At f_c: Phase shift = +45°</li>
+                    <li>Roll-off rate: +20 dB/decade below f_c</li>
+                    <li>DC gain (f=0): -∞ dB (blocks DC)</li>
+                    <li>Time constant: τ = RC</li>
+                `;
+            }
+        }
+
+        function calculate() {
+            const filterType = document.getElementById('filterType').value;
+            const R = parseFloat(document.getElementById('resistance').value) * parseFloat(document.getElementById('resistanceUnit').value);
+            const C = parseFloat(document.getElementById('capacitance').value) * parseFloat(document.getElementById('capacitanceUnit').value);
+
+            if (isNaN(R) || R <= 0 || isNaN(C) || C <= 0) {
+                alert('Please enter valid positive values for R and C');
+                return;
+            }
+
+            const fc = 1 / (2 * Math.PI * R * C);
+            const timeConstant = R * C;
+
+            // Display results
+            let resultsHTML = `
+                <div class="result-item">
+                    <span class="result-label">Filter Type:</span>
+                    <span class="result-value">${filterType === 'lowpass' ? 'Low Pass' : 'High Pass'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Cutoff Frequency (f_c):</span>
+                    <span class="result-value">${formatFrequency(fc)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Time Constant (τ = RC):</span>
+                    <span class="result-value">${formatTime(timeConstant)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Resistance (R):</span>
+                    <span class="result-value">${formatResistance(R)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Capacitance (C):</span>
+                    <span class="result-value">${formatCapacitance(C)}</span>
+                </div>
+            `;
+
+            document.getElementById('resultsContent').innerHTML = resultsHTML;
+            document.getElementById('results').style.display = 'block';
+
+            // Plot Bode diagram
+            plotBodeDiagram(fc, filterType);
+        }
+
+        function plotBodeDiagram(fc, filterType) {
+            // Generate frequency range (3 decades below to 3 decades above fc)
+            const freqStart = fc / 1000;
+            const freqEnd = fc * 1000;
+            const numPoints = 500;
+            const frequencies = [];
+            const logStart = Math.log10(freqStart);
+            const logEnd = Math.log10(freqEnd);
+            const step = (logEnd - logStart) / (numPoints - 1);
+            for (let i = 0; i < numPoints; i++) {
+                frequencies.push(Math.pow(10, logStart + i * step));
+            }
+
+            const magnitudeDB = [];
+            const phaseDeg = [];
+            frequencies.forEach(f => {
+                const ratio = f / fc;
+                let H, phase;
+                if (filterType === 'lowpass') {
+                    H = 1 / Math.sqrt(1 + ratio * ratio);
+                    phase = -Math.atan(ratio) * (180 / Math.PI);
+                } else {
+                    H = ratio / Math.sqrt(1 + ratio * ratio);
+                    phase = 90 - Math.atan(ratio) * (180 / Math.PI);
+                }
+                magnitudeDB.push(20 * Math.log10(H));
+                phaseDeg.push(phase);
+            });
+
+            // ── Traces ───────────────────────────────────────────────
+            const magnitudeTrace = {
+                x: frequencies,
+                y: magnitudeDB,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Magnitude',
+                line: {
+                    color: '#60a5fa',          // 明亮清新的藍色 (blue-400)
+                    width: 3
+                },
+                hovertemplate: 'Freq: %{x:.2f} Hz<br>Gain: %{y:.2f} dB<extra></extra>'
+            };
+
+            const phaseTrace = {
+                x: frequencies,
+                y: phaseDeg,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Phase',
+                line: {
+                    color: '#fb923c',          // 溫暖活潑的橘色 (orange-400)
+                    width: 3
+                },
+                yaxis: 'y2',
+                hovertemplate: 'Freq: %{x:.2f} Hz<br>Phase: %{y:.2f}°<extra></extra>'
+            };
+
+            const cutoffLine = {
+                x: [fc, fc],
+                y: [Math.min(...magnitudeDB), Math.max(...magnitudeDB)],
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Cutoff Freq',
+                line: {
+                    color: '#9ca3af',          // 中性灰，比較低調
+                    width: 2.5,
+                    dash: 'dash'
+                },
+                hovertemplate: 'f_c = %{x:.2f} Hz<extra></extra>'
+            };
+
+            // ── Dark theme layout (與 FSPL 一致的暗色風格) ────────────────
+            const layout = {
+                title: {
+                    text: `Bode Plot - ${filterType === 'lowpass' ? 'Low Pass' : 'High Pass'} Filter`,
+                    font: { size: 20, color: '#c4b5fd' }   // 淺紫標題，與 FSPL 呼應
+                },
+                xaxis: {
+                    title: 'Frequency (Hz)',
+                    type: 'log',
+                    tickmode: 'linear',
+                    tick0: 0,
+                    dtick: 1,
+                    gridcolor: '#4b5563',
+                    showline: true,
+                    linewidth: 2,
+                    linecolor: '#6b7280',
+                    tickfont: { color: '#d1d5db' },
+                    titlefont: { color: '#d1d5db' }
+                },
+                yaxis: {
+                    title: 'Magnitude (dB)',
+                    gridcolor: '#4b5563',
+                    showline: true,
+                    linewidth: 2,
+                    linecolor: '#6b7280',
+                    tickfont: { color: '#d1d5db' },
+                    titlefont: { color: '#60a5fa' }   // 藍色標題
+                },
+                yaxis2: {
+                    title: 'Phase (degrees)',
+                    overlaying: 'y',
+                    side: 'right',
+                    gridcolor: 'transparent',
+                    showline: true,
+                    linewidth: 2,
+                    linecolor: '#6b7280',
+                    tickfont: { color: '#fb923c' },
+                    titlefont: { color: '#fb923c' }   // 橘色標題
+                },
+                hovermode: 'x unified',
+                showlegend: true,
+                legend: {
+                    x: 0.02,
+                    y: 0.98,
+                    bgcolor: 'rgba(31, 41, 55, 0.8)',
+                    bordercolor: '#4b5563',
+                    borderwidth: 1,
+                    font: { color: '#e5e7eb' }
+                },
+                margin: { l: 80, r: 80, t: 80, b: 80 },
+                plot_bgcolor: '#1f2937',
+                paper_bgcolor: '#111827'
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false,
+                modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+            };
+
+            Plotly.newPlot('bode-plot', [magnitudeTrace, phaseTrace, cutoffLine], layout, config);
+        }
+
+        function formatFrequency(freq) {
+            if (freq >= 1e6) return (freq / 1e6).toFixed(3) + ' MHz';
+            if (freq >= 1e3) return (freq / 1e3).toFixed(3) + ' kHz';
+            return freq.toFixed(3) + ' Hz';
+        }
+
+        function formatResistance(r) {
+            if (r >= 1e6) return (r / 1e6).toFixed(3) + ' MΩ';
+            if (r >= 1e3) return (r / 1e3).toFixed(3) + ' kΩ';
+            return r.toFixed(3) + ' Ω';
+        }
+
+        function formatCapacitance(c) {
+            if (c >= 1) return c.toFixed(6) + ' F';
+            if (c >= 1e-3) return (c / 1e-3).toFixed(6) + ' mF';
+            if (c >= 1e-6) return (c / 1e-6).toFixed(3) + ' μF';
+            if (c >= 1e-9) return (c / 1e-9).toFixed(3) + ' nF';
+            return (c / 1e-12).toFixed(3) + ' pF';
+        }
+
+        function formatTime(t) {
+            if (t >= 1) return t.toFixed(6) + ' s';
+            if (t >= 1e-3) return (t / 1e-3).toFixed(6) + ' ms';
+            if (t >= 1e-6) return (t / 1e-6).toFixed(3) + ' μs';
+            if (t >= 1e-9) return (t / 1e-9).toFixed(3) + ' ns';
+            return (t / 1e-12).toFixed(3) + ' ps';
+        }
+
+        document.addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                calculate();
+            }
+        });
+
+        // Initialize with default calculation
+        window.addEventListener('load', function () {
+            calculate();
+        });
+    </script>
+</body>
+
+</html>

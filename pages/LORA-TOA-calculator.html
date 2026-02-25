@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoRa Time on Air Calculator</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8360899215115818"
+    crossorigin="anonymous"></script>
+    <link rel="icon" href="../favicon.ico">
+    <link rel="stylesheet" href="style_defalt.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-button">← Back to Home</a>
+            <h1>📡 LoRa Time on Air Calculator</h1>
+            <p class="subtitle">Calculate LoRa Transmission Time and Airtime Analysis</p>
+        </header>
+
+        <div class="content">
+            <!-- Calculator Section -->
+            <div class="calculator-section">
+                <h2>Calculator</h2>
+                
+                <div class="input-group">
+                    <label for="bandwidth">Bandwidth (BW)</label>
+                    <select id="bandwidth">
+                        <option value="125000" selected>125 kHz</option>
+                        <option value="250000">250 kHz</option>
+                        <option value="500000">500 kHz</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="spreadingFactor">Spreading Factor (SF)</label>
+                    <select id="spreadingFactor">
+                        <option value="7">SF7</option>
+                        <option value="8">SF8</option>
+                        <option value="9">SF9</option>
+                        <option value="10">SF10</option>
+                        <option value="11">SF11</option>
+                        <option value="12" selected>SF12</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="codingRate">Coding Rate (CR)</label>
+                    <select id="codingRate">
+                        <option value="1">4/5 (CR=1)</option>
+                        <option value="2">4/6 (CR=2)</option>
+                        <option value="3">4/7 (CR=3)</option>
+                        <option value="4" selected>4/8 (CR=4)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="payloadLength">Payload Length (PL)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="payloadLength" min="0" step="1" value="20">
+                        <span class="unit-label">bytes</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="preambleLength">Preamble Length (NP)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="preambleLength" min="6" step="1" value="8">
+                        <span class="unit-label">symbols</span>
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="headerEnabled" checked>
+                    <label for="headerEnabled">Header Enabled</label>
+                </div>
+
+                <button onclick="calculate()">Calculate</button>
+
+                <div class="results" id="results" style="display: none;">
+                    <h3 style="margin-bottom: 15px; color: #e0e0e0;">Results</h3>
+                    <div id="resultsContent"></div>
+                </div>
+            </div>
+
+            <!-- Theory Section -->
+            <div class="theory-section">
+                    <h2>Theory & Formula</h2>
+                    
+                    <div class="explanation">
+                        <strong class="highlight">Time on Air (ToA)</strong> is the total transmission time required for a LoRa packet, including preamble, header, payload, and CRC. It's crucial for calculating duty cycle compliance and network capacity.
+                    </div>
+
+                    <h3>Time on Air Formula</h3>
+                    <div class="formula">
+T_packet = T_preamble + T_payload
+
+T_preamble = (N_preamble + 4.25) × T_symbol
+
+T_payload = N_payload × T_symbol
+
+T_symbol = 2^SF / BW
+
+N_payload = 8 + max(ceil((8×PL - 4×SF + 28 + 16 - 20×H) / 
+                         (4×(SF - 2×DE))) × (CR + 4), 0)
+                    </div>
+
+                    <div class="variable-list">
+                        <div class="variable-item">
+                            <span class="variable-name">T_packet</span> = Total packet time on air
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">T_symbol</span> = Symbol duration
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">SF</span> = Spreading Factor (7-12)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">BW</span> = Bandwidth (Hz)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">CR</span> = Coding Rate (1-4)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">PL</span> = Payload Length (bytes)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">N_preamble</span> = Preamble length (symbols)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">H</span> = Header enabled (1) or disabled (0)
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">DE</span> = Data rate optimization (0 or 1)
+                        </div>
+                    </div>
+
+                    <h3>Low Data Rate Optimization (DE)</h3>
+                    <div class="formula">
+DE = 1 if (BW = 125 kHz AND SF ∈ {11, 12}) OR 
+          (BW = 250 kHz AND SF = 12)
+DE = 0 otherwise
+                    </div>
+
+                    <div class="note">
+                        <strong>📌 Key Points:</strong>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Higher SF increases range but also airtime</li>
+                            <li>Higher BW reduces airtime but decreases sensitivity</li>
+                            <li>Coding Rate adds redundancy for error correction</li>
+                            <li>ToA affects duty cycle compliance (e.g., 1% in EU868)</li>
+                            <li>Minimum preamble length is 6 symbols</li>
+                        </ul>
+                    </div>
+
+                    <h3>Typical LoRa Parameters</h3>
+                    <div class="variable-list">
+                        <div class="variable-item">
+                            <span class="variable-name">EU868</span> = 125/250 kHz, SF7-12, 1% duty cycle
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">US915</span> = 125/500 kHz, SF7-10, no duty cycle
+                        </div>
+                        <div class="variable-item">
+                            <span class="variable-name">AS923</span> = 125/250 kHz, SF7-12, varies by region
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ad Section -->
+            <div class="ad-section">
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-8360899215115818"
+                     data-ad-slot="6282591171"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>
+                     (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateTOA(NP, PL, SF, CR, BW, H) {
+            // Low Data Rate Optimization
+            let DE;
+            if ((BW === 125000 && (SF === 11 || SF === 12)) || (BW === 250000 && SF === 12)) {
+                DE = 1;
+            } else {
+                DE = 0;
+            }
+
+            // Calculate payload symbols
+            const payloadSymbols = Math.max(
+                Math.ceil((8 * PL - 4 * SF + 28 + 16 - 20 * H) / (4 * (SF - 2 * DE))) * (CR + 4),
+                0
+            );
+
+            // Total symbols
+            const totalSymbols = 8 + payloadSymbols + NP + 4.25;
+
+            // Symbol duration
+            const Tsym = Math.pow(2, SF) / BW;
+
+            // Time on Air
+            const TOA = totalSymbols * Tsym;
+
+            return {
+                toa: TOA,
+                symbols: totalSymbols,
+                symbolDuration: Tsym,
+                de: DE,
+                payloadSymbols: payloadSymbols
+            };
+        }
+
+        function calculate() {
+            const BW = parseInt(document.getElementById('bandwidth').value);
+            const SF = parseInt(document.getElementById('spreadingFactor').value);
+            const CR = parseInt(document.getElementById('codingRate').value);
+            const PL = parseInt(document.getElementById('payloadLength').value);
+            const NP = parseInt(document.getElementById('preambleLength').value);
+            const H = document.getElementById('headerEnabled').checked ? 1 : 0;
+
+            if (isNaN(PL) || PL < 0) {
+                alert('Please enter a valid payload length (≥ 0)');
+                return;
+            }
+
+            if (isNaN(NP) || NP < 6) {
+                alert('Preamble length must be at least 6 symbols');
+                return;
+            }
+
+            // Calculate for current settings
+            const result = calculateTOA(NP, PL, SF, CR, BW, H);
+
+            // Display results
+            let resultsHTML = `
+                <div class="result-item">
+                    <span class="result-label">Time on Air:</span>
+                    <span class="result-value">${formatTime(result.toa)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Symbol Duration:</span>
+                    <span class="result-value">${formatTime(result.symbolDuration)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Total Symbols:</span>
+                    <span class="result-value">${result.symbols.toFixed(2)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Payload Symbols:</span>
+                    <span class="result-value">${result.payloadSymbols}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Data Rate Optimization:</span>
+                    <span class="result-value">${result.de ? 'Enabled' : 'Disabled'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Data Rate:</span>
+                    <span class="result-value">${((PL * 8) / result.toa).toFixed(2)} bps</span>
+                </div>
+            `;
+
+            document.getElementById('resultsContent').innerHTML = resultsHTML;
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function formatTime(seconds) {
+            if (seconds >= 1) {
+                return seconds.toFixed(3) + ' s';
+            } else if (seconds >= 0.001) {
+                return (seconds * 1000).toFixed(3) + ' ms';
+            } else if (seconds >= 0.000001) {
+                return (seconds * 1000000).toFixed(3) + ' μs';
+            } else {
+                return (seconds * 1000000000).toFixed(3) + ' ns';
+            }
+        }
+
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculate();
+            }
+        });
+
+        // Initialize with default calculation
+        window.addEventListener('load', function() {
+            calculate();
+        });
+    </script>
+</body>
+</html>

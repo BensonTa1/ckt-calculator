@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Resistor Calculator</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8360899215115818"
+        crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="style_defalt.css">
+    <link rel="icon" href="../favicon.ico">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-button">← Back to Home</a>
+            <h1>🔌 Parallel Resistor Calculator</h1>
+            <p class="subtitle">Calculate Equivalent Resistance and Current Distribution</p>
+        </header>
+
+        <div class="content">
+            <!-- Calculator Section -->
+            <!-- 這裡只貼出 <div class="calculator-section"> 內的修改部分，其他保持不變 -->
+
+            <div class="calculator-section">
+                <h2>Calculator</h2>
+
+                <div class="resistor-list" id="resistorList">
+                    <div class="resistor-item">
+                        <span class="resistor-label">R1:</span>
+                        <div class="input-wrapper resistor-input-group">
+                            <input type="number" class="resistor-value" step="any" min="0.001" placeholder="Value"
+                                value="1">
+                            <select class="unit-select resistor-unit">
+                                <option value="1">Ω</option>
+                                <option value="1000" selected>kΩ</option>
+                                <option value="1000000">MΩ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="resistor-item">
+                        <span class="resistor-label">R2:</span>
+                        <div class="input-wrapper resistor-input-group">
+                            <input type="number" class="resistor-value" step="any" min="0.001" placeholder="Value"
+                                value="2.2">
+                            <select class="unit-select resistor-unit">
+                                <option value="1">Ω</option>
+                                <option value="1000" selected>kΩ</option>
+                                <option value="1000000">MΩ</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="add-button" onclick="addResistor()">+ Add Resistor</button>
+
+                <div class="voltage-input input-group">
+                    <label for="voltage">Supply Voltage (optional - for current & power)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="voltage" step="any" min="0" placeholder="Enter voltage (V)" value="5">
+                        <span class="unit-label">V</span>
+                    </div>
+                </div>
+
+                <button onclick="calculate()">Calculate</button>
+
+                <div class="results" id="results" style="display: none;">
+                    <h3 style="margin-bottom: 15px; color: #e0e0e0;">Results</h3>
+                    <div id="resultsContent"></div>
+                </div>
+            </div>
+
+            <!-- Theory Section -->
+            <div class="theory-section">
+                <h2>Theory & Formula</h2>
+
+                <div class="explanation">
+                    <strong class="highlight">Parallel resistors</strong> share the same voltage, while current divides
+                    among all branches. The equivalent resistance is always smaller than the smallest single resistor.
+                </div>
+
+                <h3>Equivalent Resistance Formula</h3>
+                <div class="formula">
+                    For 2 resistors:<br>
+                    R_eq = (R₁ × R₂) / (R₁ + R₂)<br><br>
+
+                    For n resistors:<br>
+                    1/R_eq = 1/R₁ + 1/R₂ + 1/R₃ + ... + 1/Rₙ<br><br>
+
+                    R_eq = 1 / (1/R₁ + 1/R₂ + 1/R₃ + ... + 1/Rₙ)
+                </div>
+
+                <div class="variable-list">
+                    <div class="variable-item">
+                        <span class="variable-name">R_eq</span> = Equivalent resistance (Ω)
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">Rₙ</span> = Resistance of resistor n (Ω)
+                    </div>
+                    <div class="variable-item">
+                        <span class="variable-name">V</span> = Voltage across all resistors (V)
+                    </div>
+                </div>
+
+                <h3>Current & Power (when voltage is applied)</h3>
+                <div class="formula">
+                    I_total = V / R_eq<br><br>
+
+                    Iₙ = V / Rₙ<br><br>
+
+                    I_total = I₁ + I₂ + I₃ + ... + Iₙ<br><br>
+
+                    P_total = V² / R_eq<br><br>
+
+                    Pₙ = V² / Rₙ or Pₙ = Iₙ² × Rₙ
+                </div>
+
+                <div class="note">
+                    <strong>📌 Key Properties:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>R_eq is always <strong>smaller</strong> than the smallest resistor</li>
+                        <li>Voltage is identical across every resistor</li>
+                        <li>Total current is the <strong>sum</strong> of branch currents</li>
+                        <li>Smaller resistance → larger current share</li>
+                        <li>Adding more resistors → R_eq decreases</li>
+                    </ul>
+                </div>
+
+                <h3>Applications</h3>
+                <div class="explanation">
+                    <ul style="margin-left: 20px; line-height: 1.7;">
+                        <li>Current division / current sharing</li>
+                        <li>Creating non-standard resistance values</li>
+                        <li>Increasing total current handling capability</li>
+                        <li>Load balancing in power circuits</li>
+                        <li>Reducing equivalent resistance in power supplies</li>
+                    </ul>
+                </div>
+
+                <div class="circuit-diagram">
+                    <pre style="font-size: 1.1em; line-height: 1.6;">
+         ┌────[ R1 ]────┐
+         │              │
+    V ───┼────[ R2 ]────┼─── GND
+         │              │
+         └────[ R3 ]────┘
+                    </pre>
+                </div>
+            </div>
+
+            <!-- Ad Section -->
+            <div class="ad-section">
+                <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8360899215115818"
+                    data-ad-slot="6282591171" data-ad-format="auto" data-full-width-responsive="true"></ins>
+                <script>
+                    (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let resistorCount = 2;
+
+        function addResistor() {
+            resistorCount++;
+            const resistorList = document.getElementById('resistorList');
+            const newResistor = document.createElement('div');
+            newResistor.className = 'resistor-item';
+            newResistor.innerHTML = `
+        <span class="resistor-label">R${resistorCount}:</span>
+        <div class="input-wrapper resistor-input-group">
+            <input type="number" class="resistor-value" step="any" min="0.001" placeholder="Value" value="1">
+            <select class="unit-select resistor-unit">
+                <option value="1">Ω</option>
+                <option value="1000" selected>kΩ</option>
+                <option value="1000000">MΩ</option>
+            </select>
+        </div>
+        <button class="remove-button" onclick="removeResistor(this)">Remove</button>
+    `;
+            resistorList.appendChild(newResistor);
+        }
+
+        function removeResistor(button) {
+            if (resistorCount <= 2) {
+                alert('You must keep at least 2 resistors');
+                return;
+            }
+            button.parentElement.remove();
+            resistorCount--;
+            updateResistorLabels();
+        }
+
+        function updateResistorLabels() {
+            const items = document.querySelectorAll('.resistor-item');
+            items.forEach((item, index) => {
+                item.querySelector('.resistor-label').textContent = `R${index + 1}:`;
+            });
+        }
+
+        function calculate() {
+            const resistorValues = document.querySelectorAll('.resistor-value');
+            const resistorUnits = document.querySelectorAll('.resistor-unit');
+            const voltageInput = document.getElementById('voltage');
+            const voltage = parseFloat(voltageInput.value);
+
+            let resistors = [];
+            let valid = true;
+
+            resistorValues.forEach((input, index) => {
+                let value = parseFloat(input.value);
+                const unit = parseFloat(resistorUnits[index].value);
+
+                if (isNaN(value) || value <= 0) {
+                    valid = false;
+                    return;
+                }
+
+                resistors.push({
+                    value: value * unit,
+                    label: `R${index + 1}`
+                });
+            });
+
+            if (!valid || resistors.length < 2) {
+                alert('Please enter valid positive values for all resistors');
+                return;
+            }
+
+            // Calculate 1/Req
+            let reciprocalSum = 0;
+            resistors.forEach(r => {
+                reciprocalSum += 1 / r.value;
+            });
+            const req = 1 / reciprocalSum;
+
+            let resultsHTML = `
+                <div class="result-item">
+                    <span class="result-label">Equivalent Resistance (R_eq):</span>
+                    <span class="result-value">${formatResistance(req)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Number of Resistors:</span>
+                    <span class="result-value">${resistors.length}</span>
+                </div>
+            `;
+
+            if (!isNaN(voltage) && voltage > 0) {
+                const totalCurrent = voltage / req;
+                const totalPower = voltage * totalCurrent;
+
+                resultsHTML += `
+                    <div class="result-item">
+                        <span class="result-label">Supply Voltage:</span>
+                        <span class="result-value">${voltage.toFixed(3)} V</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Total Current:</span>
+                        <span class="result-value">${formatCurrent(totalCurrent)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Total Power:</span>
+                        <span class="result-value">${formatPower(totalPower)}</span>
+                    </div>
+
+                    <h4 style="margin: 25px 0 15px 0;">Current & Power Distribution:</h4>
+                    <table class="current-table">
+                        <tr>
+                            <th>Resistor</th>
+                            <th>Resistance</th>
+                            <th>Current</th>
+                            <th>Power</th>
+                        </tr>
+                `;
+
+                resistors.forEach(r => {
+                    const current = voltage / r.value;
+                    const power = current * r.value;  // or voltage * current
+                    resultsHTML += `
+                        <tr>
+                            <td>${r.label}</td>
+                            <td>${formatResistance(r.value)}</td>
+                            <td>${formatCurrent(current)}</td>
+                            <td>${formatPower(power)}</td>
+                        </tr>
+                    `;
+                });
+
+                resultsHTML += `</table>`;
+            }
+
+            document.getElementById('resultsContent').innerHTML = resultsHTML;
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function formatResistance(r) {
+            if (r >= 1e6) return (r / 1e6).toFixed(3) + ' MΩ';
+            if (r >= 1e3) return (r / 1e3).toFixed(3) + ' kΩ';
+            return r.toFixed(3) + ' Ω';
+        }
+
+        function formatCurrent(i) {
+            if (i >= 1) return i.toFixed(3) + ' A';
+            if (i >= 1e-3) return (i * 1e3).toFixed(3) + ' mA';
+            if (i >= 1e-6) return (i * 1e6).toFixed(3) + ' μA';
+            return (i * 1e9).toFixed(3) + ' nA';
+        }
+
+        function formatPower(p) {
+            if (p >= 1) return p.toFixed(3) + ' W';
+            if (p >= 1e-3) return (p * 1e3).toFixed(3) + ' mW';
+            if (p >= 1e-6) return (p * 1e6).toFixed(3) + ' μW';
+            return (p * 1e9).toFixed(3) + ' nW';
+        }
+
+        document.addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                calculate();
+            }
+        });
+
+        // Auto calculate on load
+        window.addEventListener('load', function () {
+            calculate();
+        });
+    </script>
+</body>
+
+</html>
